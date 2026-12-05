@@ -10,6 +10,9 @@ Item {
   property var groups: ({})
   property var ids: []
   property var chromeProfiles: ({})
+  // ids drawn before, never reassigned so nothing binds to it
+  property var seen: ({})
+  property var returning: ({})
 
   property string statePath: Quickshell.env("XDG_RUNTIME_DIR") + "/group-tabs.json"
   property string chromeDir: Quickshell.env("HOME") + "/.config/google-chrome"
@@ -31,6 +34,12 @@ Item {
       next[id] = state.groups[i]
       nextIds.push(id)
     }
+    var back = {}
+    for (var j = 0; j < nextIds.length; j++) {
+      if (seen[nextIds[j]]) back[nextIds[j]] = true
+      seen[nextIds[j]] = true
+    }
+    returning = back
     groups = next
     if (nextIds.join() !== ids.join()) ids = nextIds
   }
@@ -84,6 +93,7 @@ Item {
       required property string modelData
 
       group: root.groups[modelData] || null
+      returning: root.returning[modelData] === true
       chromeProfiles: root.chromeProfiles
       chromeDir: root.chromeDir
     }

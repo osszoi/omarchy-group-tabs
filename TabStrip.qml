@@ -12,6 +12,7 @@ PanelWindow {
   id: strip
 
   property var group: null
+  property bool returning: false
   property var chromeProfiles: ({})
   property string chromeDir: ""
 
@@ -56,8 +57,21 @@ PanelWindow {
 
   // the tile animates to its new spot while this surface jumps, so sit out the move
   property bool settled: false
+  // back from another workspace nothing is moving, so no waiting and no fade
+  property bool placed: false
+  property bool instant: false
   readonly property string placement: shownGroup ? [shownGroup.monitor, shownGroup.x, shownGroup.y, shownGroup.width].join() : ""
   onPlacementChanged: {
+    if (placement === "") return
+    if (!placed) {
+      placed = true
+      if (returning) {
+        instant = true
+        settled = true
+        return
+      }
+    }
+    instant = false
     settled = false
     settle.restart()
   }
@@ -104,7 +118,7 @@ PanelWindow {
     opacity: strip.settled ? 1 : 0
 
     Behavior on opacity {
-      enabled: strip.settled
+      enabled: strip.settled && !strip.instant
       NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic }
     }
 

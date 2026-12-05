@@ -22,6 +22,9 @@ hl.config({
   },
 })
 
+-- the strip comes and goes with the workspace, a compositor fade only makes it lag
+hl.layer_rule({ match = { namespace = "eduardo-group-tabs" }, no_anim = true, animation = "none" })
+
 local function quote(text)
   return '"' .. text:gsub('[%c"\\]', function(char) return string.format("\\u%04x", char:byte()) end) .. '"'
 end
