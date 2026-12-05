@@ -54,7 +54,8 @@ local function snapshot()
     local workspace = w.workspace
     if w.group and w.mapped and w.monitor and workspace and workspace.visible and not workspace.special then
       local id = math.huge
-      for _, member in ipairs(w.group.members) do id = math.min(id, member.stable_id) end
+      -- stable_id is a hex string since hyprland 0.57
+      for _, member in ipairs(w.group.members) do id = math.min(id, tonumber(member.stable_id, 16)) end
       if not seen[id] then
         seen[id] = true
         table.insert(groups, group_json(id, w.group.current, border, active))
